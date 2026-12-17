@@ -1,0 +1,13 @@
+[Unit]
+Description=Rotacao periodica de MAC do tor-suica
+Requires=mac-spoof-rotate.service
+
+[Timer]
+# Primeira rotacao 5 min após o boot; depois a cada 15 min (padrao, ajustavel pelo painel).
+OnBootSec=5min
+OnUnitActiveSec=15min
+AccuracySec=1min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

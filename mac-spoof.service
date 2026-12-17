@@ -1,0 +1,16 @@
+[Unit]
+Description=Rotacao de MAC na inicializacao (tor-suica)
+Wants=network-pre.target
+Before=network-pre.target
+After=systemd-hostnamed.service
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/mac-spoof.sh on
+RemainAfterExit=yes
+# Nao falha o boot se a interface ainda nao estiver disponivel.
+ExecStartPre=/bin/sh -c 'ip -4 route show default >/dev/null 2>&1 || exit 0'
+
+[Install]
+WantedBy=multi-user.target

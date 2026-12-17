@@ -1,0 +1,16 @@
+[package]
+name = "black-void-desktop-ui"
+version = "0.1.0"
+description = "Black Void desktop interface starter"
+authors = ["Black Void"]
+edition = "2021"
+
+[lib]
+name = "black_void_desktop_ui_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

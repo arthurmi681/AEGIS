@@ -1,0 +1,536 @@
+/* fonte Monaco local: o arquivo fica em painel-web/fonts/monaco/monaco.ttf.
+   "../" sobe de Login/ para painel-web/. font-display: swap mostra o texto
+   na fonte de reserva enquanto o .ttf carrega (nada de texto invisível) */
+@font-face {
+  font-family: "Monaco";
+  src: url("../fonts/monaco/monaco-portugues.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*tira a borda*/
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* tamanho base do elemento giratório (e da frase acima dele):
+   mude só aqui para escalar os dois */
+:root {
+  --size: 120px;
+}
+
+body {
+  /* fundo: cobre a tela toda sem repetir e sem distorcer.
+     o #000 é a cor de reserva (enquanto a imagem carrega ou se ela faltar) */
+  background: #000 url("../img/back.webp") center / cover no-repeat fixed;
+  min-height: 100vh;
+}
+
+/* frase acima do elemento giratório */
+.tagline {
+  position: fixed;
+  /* mesmo eixo do loader: centro da metade esquerda da tela */
+  left: 25%;
+  /* sobe a partir do topo visual do loader + 14px de respiro */
+  bottom: calc(50% + var(--size) * 0.572 + 14px);
+  transform: translateX(-50%);
+  font-family: "Monaco", monospace;
+  font-size: 32px;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  color: #fff;
+  /* faixa preta translúcida atrás da frase: garante leitura sobre a imagem */
+  background: rgba(0, 0, 0, 0.85);
+  padding: 4px 16px;
+  /* halo escuro reforça a borda das letras sobre o fundo claro */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  text-align: center;
+  /* em janelas estreitas a frase quebra em duas linhas em vez de vazar
+     para a metade direita */
+  max-width: calc(50vw - 32px);
+  pointer-events: none;
+}
+
+/*elemento giratorio*/
+
+.loader {
+  /* quanto cada pá se afasta do centro quando "abre" */
+  --gap: calc(var(--size) * 0.1333);
+  /* deslocamento das duas cópias (geometria do afastamento radial) */
+  --kick: calc(var(--gap) * 0.866);
+  --drop: calc(var(--gap) * 1.5);
+
+  width: var(--size);
+  aspect-ratio: 1.154;
+  /* centro da metade esquerda da tela. O centro visual da figura é o ponto
+     (50% 66%) da caixa, então descontamos isso para centralizar de verdade */
+  position: fixed;
+  left: calc(25% - var(--size) * 0.5);
+  top: calc(50% - var(--size) * 0.572);
+  /* gira em volta do centro das pás (50% 66%), igual aos ::before/::after */
+  transform-origin: 50% 66%;
+  background: conic-gradient(
+    from 120deg at 50% 64%,
+    #0000,
+    #7f0000b8 1deg 120deg,
+    #0000 121deg
+  );
+  animation: l27-0 1.5s infinite cubic-bezier(0.3, 1, 0, 1);
+  will-change: transform;
+}
+
+.loader::before,
+.loader::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  transform-origin: 50% 66%;
+  /* mesma curva e mesmos tempos do .loader, para as 3 pás abrirem juntas */
+  animation: l27-1 1.5s infinite cubic-bezier(0.3, 1, 0, 1);
+  will-change: transform;
+}
+
+.loader::after {
+  --s: -1;
+}
+
+/* A pá de baixo (o próprio .loader) também se afasta do centro: é o translate
+   depois do rotate. Assim as 3 pás abrem igual e a figura fica sempre simétrica
+   de 120° — por isso o giro pode "zerar" (120deg -> 360deg) sem salto nenhum. */
+@keyframes l27-0 {
+  0% {
+    transform: rotate(0) translate(0, 0);
+  }
+
+  30% {
+    transform: rotate(0) translate(0, var(--gap));
+  }
+
+  70% {
+    transform: rotate(120deg) translate(0, var(--gap));
+  }
+
+  70.01% {
+    transform: rotate(360deg) translate(0, var(--gap));
+  }
+
+  100% {
+    transform: rotate(360deg) translate(0, 0);
+  }
+}
+
+@keyframes l27-1 {
+  0% {
+    transform: rotate(calc(var(--s, 1) * 120deg)) translate(0);
+  }
+
+  30%,
+  70% {
+    transform: rotate(calc(var(--s, 1) * 120deg))
+      translate(calc(var(--s, 1) * var(--kick) * -1), var(--drop));
+  }
+
+  100% {
+    transform: rotate(calc(var(--s, 1) * 120deg)) translate(0);
+  }
+}
+
+/*login menu*/
+.login {
+  /* painel que cobre a metade direita inteira: de 50% a 100% da largura
+     (left: 50% + right: 0) e do topo ao rodapé (top: 0 + bottom: 0).
+     position: fixed prende ele na tela, então não existe rolagem */
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 50%;
+  /* o conteúdo fica centralizado dentro do painel */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 32px 24px;
+  /* toda a tipografia do painel usa a fonte Monaco local */
+  font-family: "Monaco", monospace;
+  background: #5e5b5b09;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  /* bordas pontudas: sem borda arredondada e sem sombra */
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.login .brand {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 0 6px;
+  text-align: center;
+  color: #fff;
+  font-family: "Monaco", monospace;
+  font-size: 22px;
+  letter-spacing: 10px;
+  text-indent: 10px;
+}
+
+.login h2 {
+  /* o título acompanha a largura do formulário, não a largura do painel */
+  width: 100%;
+  max-width: 300px;
+  margin: 0 0 40px;
+  text-align: center;
+  color: #fff;
+  font-family: "Monaco", monospace;
+  font-size: 48px;
+}
+
+.login form {
+  display: flex;
+  flex-direction: column;
+  /* mesma largura dos campos: 300px centralizados dentro do painel */
+  width: 100%;
+  max-width: 300px;
+  /* o espaço entre os campos agora vem daqui (antes era margin de 50px em cada
+     um, o que somava 100px por campo e estourava a altura do cartão) */
+  gap: 28px;
+}
+
+.input-container {
+  position: relative;
+  width: 100%;
+}
+
+/* input, e não input[type="text"]: assim senha e email também são estilizados */
+.input-container input {
+  font-size: 32px;
+  font-family: inherit;
+  width: 100%;
+  color: #fff;
+  caret-color: #fff;
+  border: none;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 0;
+  padding: 5px 0;
+  background-color: transparent;
+  outline: none;
+}
+
+.input-container .label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 32px;
+  color: #e6e6e6;
+  transition: all 0.3s ease;
+  pointer-events: none;
+}
+
+.input-container input:focus ~ .label,
+.input-container input:not(:placeholder-shown) ~ .label {
+  top: -24px;
+  font-size: 16px;
+  color: #fff;
+}
+
+.input-container .underline {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background-color: #ff1919;
+  transform: scaleX(0);
+  transition: all 0.3s ease;
+}
+
+.input-container input:focus ~ .underline,
+.input-container input:not(:placeholder-shown) ~ .underline {
+  transform: scaleX(1);
+}
+
+/* "Acesso privado": centralizado, maior e visível (antes herdava a cor
+   preta do navegador em cima do painel escuro, por isso sumia) */
+.private-access {
+  text-align: center;
+  font-family: "Monaco", monospace;
+  font-size: 32px;
+  letter-spacing: 1px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.private-access:hover {
+  color: #ff1919;
+}
+
+.ui-btn {
+  --btn-default-bg: rgb(41, 41, 41);
+  --btn-padding: 15px 20px;
+  --btn-hover-bg: rgb(51, 51, 51);
+  --btn-transition: 0.3s;
+  --btn-letter-spacing: 0.1rem;
+  --btn-animation-duration: 1.2s;
+  --btn-shadow-color: rgba(0, 0, 0, 0.137);
+  --btn-shadow: 0 2px 10px 0 var(--btn-shadow-color);
+  --hover-btn-color: #fac921;
+  --default-btn-color: #fff;
+  --font-size: 16px;
+  /* 👆 this field should not be empty */
+  --font-weight: 600;
+  --font-family: Menlo, Roboto Mono, monospace;
+  /* 👆 this field should not be empty */
+}
+
+/* button settings 👆 */
+
+.ui-btn {
+  box-sizing: border-box;
+  padding: var(--btn-padding);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--default-btn-color);
+  font: var(--font-weight) var(--font-size) var(--font-family);
+  background: var(--btn-default-bg);
+  border: none;
+  cursor: pointer;
+  transition: var(--btn-transition);
+  overflow: hidden;
+  box-shadow: var(--btn-shadow);
+}
+
+.ui-btn span {
+  letter-spacing: var(--btn-letter-spacing);
+  transition: var(--btn-transition);
+  box-sizing: border-box;
+  position: relative;
+  background: inherit;
+}
+
+.ui-btn span::before {
+  box-sizing: border-box;
+  position: absolute;
+  content: "";
+  background: inherit;
+}
+
+.ui-btn:hover,
+.ui-btn:focus {
+  background: var(--btn-hover-bg);
+}
+
+.ui-btn:hover span,
+.ui-btn:focus span {
+  color: var(--hover-btn-color);
+}
+
+.ui-btn:hover span::before,
+.ui-btn:focus span::before {
+  animation: chitchat linear both var(--btn-animation-duration);
+}
+
+@keyframes chitchat {
+  0% {
+    content: "#";
+  }
+
+  5% {
+    content: ".";
+  }
+
+  10% {
+    content: "^{";
+  }
+
+  15% {
+    content: "-!";
+  }
+
+  20% {
+    content: "#$_";
+  }
+
+  25% {
+    content: "№:0";
+  }
+
+  30% {
+    content: "#{+.";
+  }
+
+  35% {
+    content: "@}-?";
+  }
+
+  40% {
+    content: "?{4@%";
+  }
+
+  45% {
+    content: "=.,^!";
+  }
+
+  50% {
+    content: "?2@%";
+  }
+
+  55% {
+    content: "\;1}]";
+  }
+
+  60% {
+    content: "?{%:%";
+    right: 0;
+  }
+
+  65% {
+    content: "|{f[4";
+    right: 0;
+  }
+
+  70% {
+    content: "{4%0%";
+    right: 0;
+  }
+
+  75% {
+    content: "'1_0<";
+    right: 0;
+  }
+
+  80% {
+    content: "{0%";
+    right: 0;
+  }
+
+  85% {
+    content: "]>'";
+    right: 0;
+  }
+
+  90% {
+    content: "4";
+    right: 0;
+  }
+
+  95% {
+    content: "2";
+    right: 0;
+  }
+
+  100% {
+    content: "";
+    right: 0;
+  }
+}
+
+/* mensagens de erro/sucesso do login e da recuperação */
+.login-msg {
+  min-height: 1.2em;
+  margin: 0;
+  text-align: center;
+  font-family: "Monaco", monospace;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #ff9a9a;
+}
+
+.login-msg.ok {
+  color: #a4ffb1;
+}
+
+.login-msg:empty {
+  display: none;
+}
+
+.recovery-form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 300px;
+  gap: 28px;
+}
+
+.recovery-form[hidden] {
+  display: none;
+}
+
+.login form[hidden] {
+  display: none;
+}
+
+.recovery-hint {
+  margin: 0;
+  color: #e6e6e6;
+  font-family: "Monaco", monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.qr-box[hidden] {
+  display: none;
+}
+
+.qr-box img {
+  width: 220px;
+  height: 220px;
+  image-rendering: pixelated;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px;
+  border: 1px solid #45a29e;
+}
+
+/* Telas estreitas: o painel da direita não cabe ao lado do loader,
+   então ele vira um bloco de largura toda embaixo do loader */
+@media (max-width: 720px) {
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    padding: 24px;
+  }
+
+  .loader {
+    /* relative (não static) para os ::before/::after continuarem presos nele */
+    position: relative;
+    top: auto;
+    left: auto;
+  }
+
+  .tagline {
+    /* volta para o fluxo: fica acima do loader, junto dele */
+    position: static;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    margin-bottom: -16px;
+    max-width: 100%;
+    font-size: 24px;
+    letter-spacing: 1px;
+  }
+
+  .login {
+    /* volta para o fluxo normal e ocupa a largura toda do corpo */
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    padding: 24px 20px;
+  }
+}

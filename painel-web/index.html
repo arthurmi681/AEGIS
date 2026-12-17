@@ -1,0 +1,1639 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>AEGIS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      /* Elementos com `display` próprio ignoram o atributo hidden; força. */
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+        background: #0b0c10;
+        color: #c5c6c7;
+        margin: 0;
+        padding: 24px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+        color: #66fcf1;
+      }
+      .sub {
+        color: #888;
+        font-size: 0.85rem;
+        margin-bottom: 24px;
+      }
+      .mfa-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+        padding: 12px 14px;
+        border: 1px solid #7a5c00;
+        border-radius: 10px;
+        background: #2b2408;
+        color: #ffe9a8;
+        font-size: 0.85rem;
+      }
+      .mfa-banner strong {
+        color: #ffd75e;
+      }
+      .mfa-banner button {
+        margin-left: auto;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: #1f2833;
+        border: 1px solid #333;
+        border-radius: 10px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .card h2 {
+        margin: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #66fcf1;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .badge {
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+      .ok {
+        background: #0b6623;
+        color: #a4ffb1;
+      }
+      .bad {
+        background: #451010;
+        color: #ff9a9a;
+      }
+      button {
+        background: #333;
+        border: 1px solid #555;
+        color: #c5c6c7;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85rem;
+      }
+      button:hover {
+        background: #444;
+        border-color: #66fcf1;
+        color: #fff;
+      }
+      button.warn:hover {
+        border-color: #ff6b6b;
+        color: #ff6b6b;
+      }
+      button.primary {
+        background: #0b0c10;
+        border-color: #66fcf1;
+        color: #66fcf1;
+      }
+      button.primary:hover {
+        background: #66fcf1;
+        color: #0b0c10;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      label {
+        font-size: 0.8rem;
+        color: #aaa;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      textarea {
+        width: 100%;
+        background: #0b0c10;
+        border: 1px solid #444;
+        color: #c5c6c7;
+        padding: 6px 8px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+      }
+      textarea {
+        min-height: 60px;
+        resize: vertical;
+        font-family: monospace;
+      }
+      .hint {
+        font-size: 0.7rem;
+        color: #666;
+        margin-top: 4px;
+      }
+      .hint.ok {
+        color: #a4ffb1;
+      }
+      .hint.bad {
+        color: #ff9a9a;
+      }
+      #msg {
+        margin-top: 16px;
+        padding: 8px 12px;
+        border-radius: 6px;
+        display: none;
+        font-size: 0.85rem;
+      }
+      #msg.err {
+        background: #451010;
+        border: 1px solid #ff6b6b;
+        color: #ff9a9a;
+      }
+      #msg.ok {
+        background: #0b6623;
+        border: 1px solid #a4ffb1;
+        color: #a4ffb1;
+      }
+      footer {
+        margin-top: 24px;
+        color: #555;
+        font-size: 0.75rem;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding: 8px 12px;
+        background: #1f2833;
+        border: 1px solid #333;
+        border-radius: 8px;
+        font-size: 0.85rem;
+      }
+      .topbar .who {
+        color: #66fcf1;
+        font-weight: 600;
+      }
+      .topbar .role {
+        color: #888;
+        font-weight: 400;
+      }
+      .topbar-link {
+        color: #66fcf1;
+        text-decoration: none;
+        border: 1px solid #45a29e;
+        border-radius: 6px;
+        padding: 4px 10px;
+        margin-right: 8px;
+        font-size: 0.8rem;
+      }
+      .topbar-link:hover {
+        background: #223;
+      }
+      dialog {
+        background: #1f2833;
+        color: #c5c6c7;
+        border: 1px solid #444;
+        border-radius: 10px;
+        padding: 20px;
+        max-width: 360px;
+        width: calc(100% - 32px);
+      }
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.7);
+      }
+      dialog h2 {
+        margin: 0 0 14px;
+        font-size: 1rem;
+        color: #66fcf1;
+      }
+      dialog label {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        margin-bottom: 12px;
+      }
+      dialog input {
+        background: #0b0c10;
+        border: 1px solid #444;
+        color: #c5c6c7;
+        padding: 8px;
+        border-radius: 4px;
+        font-size: 0.9rem;
+      }
+      dialog .dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      dialog .dialog-msg {
+        min-height: 1.2em;
+        font-size: 0.8rem;
+        color: #ff9a9a;
+        margin: 0 0 8px;
+      }
+      dialog .dialog-msg.ok {
+        color: #a4ffb1;
+      }
+      dialog .dialog-hint {
+        font-size: 0.72rem;
+        color: #777;
+        margin: -4px 0 12px;
+      }
+      dialog select {
+        background: #0b0c10;
+        border: 1px solid #444;
+        color: #c5c6c7;
+        padding: 8px;
+        border-radius: 4px;
+        font-size: 0.9rem;
+      }
+      .users-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8rem;
+      }
+      .users-table th,
+      .users-table td {
+        text-align: left;
+        padding: 7px 4px;
+        border-bottom: 1px solid #2c3540;
+        vertical-align: middle;
+      }
+      .users-table th {
+        color: #66fcf1;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .users-table select {
+        background: #0b0c10;
+        border: 1px solid #444;
+        color: #c5c6c7;
+        padding: 4px 6px;
+        border-radius: 4px;
+        font-size: 0.78rem;
+      }
+      .users-table td button {
+        padding: 4px 8px;
+        font-size: 0.75rem;
+        margin: 2px 4px 2px 0;
+      }
+      .card.readonly button,
+      .card.readonly input,
+      .card.readonly textarea,
+      .card.readonly select {
+        display: none;
+      }
+      .card.readonly .readonly-note {
+        display: block;
+      }
+      .readonly-note {
+        display: none;
+        font-size: 0.72rem;
+        color: #777;
+      }
+    </style>
+    <style>
+      @font-face {
+        font-family: "Monaco";
+        src: url("/fonts/monaco/monaco-portugues.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: dark;
+        --panel-bg: rgba(7, 7, 7, 0.88);
+        --panel-border: rgba(255, 255, 255, 0.16);
+        --panel-muted: #aaa;
+        --panel-text: #f4f4f4;
+        --panel-red: #ff1919;
+        --panel-red-soft: rgba(127, 0, 0, 0.2);
+      }
+
+      body {
+        min-height: 100vh;
+        padding: clamp(16px, 3vw, 42px);
+        color: var(--panel-text);
+        font-family: "Monaco", "Roboto Mono", ui-monospace, monospace;
+        line-height: 1.55;
+        background:
+          linear-gradient(rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.48)),
+          #000 url("/img/back.webp") center / cover fixed no-repeat;
+      }
+
+      h1 {
+        margin: 4px 0 6px;
+        color: #fff;
+        font-size: clamp(1.6rem, 3vw, 2.35rem);
+        letter-spacing: 0.24em;
+        text-indent: 0.24em;
+      }
+
+      .sub {
+        max-width: 760px;
+        margin: 0 0 28px;
+        color: #bbb;
+        font-size: 0.78rem;
+      }
+
+      .topbar,
+      .card,
+      dialog {
+        color: var(--panel-text);
+        background: var(--panel-bg);
+        border: 1px solid var(--panel-border);
+        border-radius: 0;
+        box-shadow: none;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+
+      .topbar {
+        min-height: 58px;
+        margin-bottom: 26px;
+        padding: 10px 14px;
+      }
+
+      .topbar .who,
+      .topbar-link,
+      .card h2,
+      dialog h2,
+      .users-table th {
+        color: #fff;
+      }
+
+      .topbar .role,
+      .hint,
+      footer,
+      .dialog-hint,
+      .readonly-note {
+        color: var(--panel-muted);
+      }
+
+      .topbar-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        margin-right: 6px;
+        padding: 6px 10px;
+        border: 1px solid var(--panel-border);
+        border-radius: 0;
+        text-decoration: none;
+        transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+      }
+
+      .topbar-link:hover {
+        color: #fff;
+        background: var(--panel-red-soft);
+        border-color: var(--panel-red);
+      }
+
+      .grid {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+        gap: 14px;
+      }
+
+      .card {
+        min-width: 0;
+        padding: 20px;
+        gap: 16px;
+        border-top: 2px solid rgba(255, 255, 255, 0.3);
+        transition: border-color 180ms ease, background 180ms ease;
+      }
+
+      .card:hover {
+        border-top-color: var(--panel-red);
+        background: rgba(12, 8, 8, 0.94);
+      }
+
+      .card h2 {
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--panel-border);
+        font-size: 0.83rem;
+        letter-spacing: 0.11em;
+        line-height: 1.5;
+      }
+
+      .row {
+        flex-wrap: wrap;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 3px 9px;
+        border: 1px solid currentColor;
+        border-radius: 0;
+        font-size: 0.68rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .ok {
+        color: #b7f5c1;
+        background: rgba(14, 75, 29, 0.34);
+      }
+
+      .bad {
+        color: #ffaaaa;
+        background: rgba(93, 12, 12, 0.36);
+      }
+
+      button {
+        min-height: 36px;
+        padding: 7px 12px;
+        color: #f1f1f1;
+        background: rgba(32, 32, 32, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 0;
+        font: inherit;
+        font-size: 0.72rem;
+        transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+      }
+
+      button:hover:not(:disabled),
+      button:focus-visible {
+        color: #fff;
+        background: rgba(127, 0, 0, 0.36);
+        border-color: var(--panel-red);
+      }
+
+      button.primary {
+        color: #fff;
+        background: rgba(95, 0, 0, 0.45);
+        border-color: rgba(255, 25, 25, 0.72);
+      }
+
+      button.primary:hover:not(:disabled) {
+        color: #fff;
+        background: #7f0000;
+      }
+
+      button.warn {
+        border-color: rgba(255, 100, 100, 0.55);
+      }
+
+      button.warn:hover:not(:disabled) {
+        color: #fff;
+        background: rgba(110, 0, 0, 0.68);
+        border-color: #ff6b6b;
+      }
+
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 2px solid var(--panel-red);
+        outline-offset: 3px;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      textarea,
+      dialog input,
+      dialog select,
+      .users-table select {
+        color: #fff;
+        background: rgba(0, 0, 0, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 0;
+        font: inherit;
+        font-size: 0.78rem;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      textarea {
+        padding: 9px 10px;
+      }
+
+      input::placeholder,
+      textarea::placeholder {
+        color: #888;
+        opacity: 1;
+      }
+
+      .mfa-banner {
+        margin-bottom: 20px;
+        padding: 14px 16px;
+        color: #ffe9a8;
+        background: rgba(43, 36, 8, 0.9);
+        border: 1px solid #7a5c00;
+        border-radius: 0;
+      }
+
+      .mfa-banner strong {
+        color: #ffd75e;
+      }
+
+      #msg {
+        padding: 12px 14px;
+        border-radius: 0;
+        border-left: 3px solid currentColor;
+      }
+
+      #msg.err {
+        color: #ffb2b2;
+        background: rgba(69, 16, 16, 0.9);
+      }
+
+      #msg.ok {
+        color: #b7f5c1;
+        background: rgba(11, 65, 27, 0.9);
+      }
+
+      dialog {
+        width: min(520px, calc(100% - 28px));
+        max-width: 520px;
+        padding: 24px;
+      }
+
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.78);
+        backdrop-filter: blur(4px);
+      }
+
+      dialog h2 {
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--panel-border);
+        letter-spacing: 0.08em;
+      }
+
+      dialog label {
+        color: #ddd;
+      }
+
+      .users-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+
+      .users-table th,
+      .users-table td {
+        padding: 10px 8px;
+        border-bottom-color: rgba(255, 255, 255, 0.12);
+      }
+
+      .users-table th {
+        letter-spacing: 0.1em;
+      }
+
+      footer {
+        padding-top: 18px;
+        border-top: 1px solid var(--panel-border);
+      }
+
+      @media (max-width: 700px) {
+        body {
+          padding: 14px;
+          background-attachment: scroll;
+        }
+
+        .topbar {
+          position: static;
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .topbar > span:last-child {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          width: 100%;
+        }
+
+        .topbar-link {
+          margin-right: 0;
+        }
+
+        .card {
+          padding: 16px;
+        }
+
+        .row > div {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+        }
+      }
+    </style>
+    <style>
+      /* Legibilidade e encaixe: evita cartões estreitos e texto minúsculo. */
+      body {
+        font-size: clamp(16px, 0.35vw + 14px, 18px);
+      }
+
+      .sub,
+      .topbar,
+      .topbar-link {
+        font-size: 0.92rem;
+      }
+
+      .hint,
+      .readonly-note,
+      .dialog-hint {
+        font-size: 0.84rem;
+        line-height: 1.55;
+      }
+
+      label {
+        font-size: 0.88rem;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      #users-card {
+        grid-column: 1 / -1;
+      }
+
+      .grid > *,
+      .row > * {
+        min-width: 0;
+      }
+
+      .row > span,
+      .card,
+      .users-table td {
+        overflow-wrap: anywhere;
+      }
+
+      .card h2 {
+        font-size: 0.96rem;
+      }
+
+      .badge {
+        font-size: 0.76rem;
+      }
+
+      button {
+        min-height: 40px;
+        padding: 8px 13px;
+        font-size: 0.84rem;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      textarea,
+      dialog input,
+      dialog select,
+      .users-table select {
+        font-size: 0.88rem;
+      }
+
+      .users-table {
+        width: 100%;
+        table-layout: fixed;
+        font-size: 0.84rem;
+        display: table;
+        overflow: visible;
+        white-space: normal;
+      }
+
+      .users-table th,
+      .users-table td {
+        padding: 12px 9px;
+        border-bottom-color: rgba(255, 255, 255, 0.12);
+        overflow-wrap: anywhere;
+        vertical-align: top;
+      }
+
+      .users-table th {
+        font-size: 0.76rem;
+      }
+
+      .users-table th:nth-child(1) { width: 24%; }
+      .users-table th:nth-child(2) { width: 22%; }
+      .users-table th:nth-child(3) { width: 20%; }
+      .users-table th:nth-child(4) { width: 34%; }
+
+      .users-table td:nth-child(4) button {
+        margin: 2px 5px 4px 0;
+        white-space: normal;
+      }
+
+      .users-table select {
+        max-width: 100%;
+      }
+
+      @media (max-width: 700px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 14px;
+        }
+
+        #users-card {
+          grid-column: auto;
+        }
+
+        .users-table,
+        .users-table tbody {
+          display: block;
+          width: 100%;
+        }
+
+        .users-table thead {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border: 0;
+        }
+
+        .users-table tr {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0 14px;
+          padding: 10px 0;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .users-table td {
+          display: block;
+          min-width: 0;
+          padding: 8px 4px;
+          border: 0;
+          white-space: normal;
+        }
+
+        .users-table td::before {
+          display: block;
+          margin-bottom: 4px;
+          color: #aaa;
+          font-size: 0.72rem;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+        }
+
+        .users-table td:nth-child(1) {
+          grid-column: 1 / -1;
+        }
+
+        .users-table td:nth-child(1)::before { content: "Usuário"; }
+        .users-table td:nth-child(2)::before { content: "Perfil"; }
+        .users-table td:nth-child(3)::before { content: "Situação"; }
+
+        .users-table td:nth-child(4) {
+          grid-column: 1 / -1;
+        }
+
+        .users-table td:nth-child(4)::before {
+          content: "Ações";
+        }
+
+        .users-table td:nth-child(4) button {
+          margin: 4px 6px 2px 0;
+        }
+
+        .users-table td strong,
+        .users-table td .hint {
+          overflow-wrap: anywhere;
+        }
+
+        .users-table select {
+          width: 100%;
+          min-height: 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <span>
+        <span class="who" id="user-info">—</span>
+        <span class="role" id="user-role"></span>
+      </span>
+      <span>
+        <a class="topbar-link" href="/duo">Cisco Duo</a>
+        <button id="btn-change-password">Trocar senha</button>
+        <button id="btn-logout" class="warn">Sair</button>
+      </span>
+    </header>
+
+    <dialog id="pw-dialog">
+      <form id="pw-form">
+        <h2>Trocar senha</h2>
+        <label>
+          Senha atual
+          <input id="pw-current" type="password" autocomplete="current-password" required />
+        </label>
+        <label>
+          Nova senha
+          <input id="pw-new" type="password" autocomplete="new-password" minlength="12" required />
+        </label>
+        <p class="dialog-hint">
+          Mínimo 12 caracteres, com 3 destes: minúscula, maiúscula, número,
+          símbolo.
+        </p>
+        <p class="dialog-msg" id="pw-msg" role="alert" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button type="button" id="pw-cancel">Cancelar</button>
+          <button type="submit" class="primary" id="pw-save">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="user-dialog">
+      <form id="user-form">
+        <h2 id="user-dialog-title">Novo usuário</h2>
+        <p class="dialog-msg" id="user-msg" role="alert" aria-live="polite"></p>
+        <label id="user-username-row">
+          Usuário
+          <input id="user-username" type="text" maxlength="64" autocomplete="off" />
+        </label>
+        <label id="user-email-row">
+          E-mail
+          <input id="user-email" type="email" maxlength="254" autocomplete="off" />
+        </label>
+        <label id="user-role-row">
+          Perfil
+          <select id="user-role">
+            <option value="viewer">Usuário (somente leitura)</option>
+            <option value="operator">Administrador mediano (opera a rede)</option>
+          </select>
+        </label>
+        <label id="user-password-row">
+          <span id="user-password-label">Senha inicial</span>
+          <input
+            id="user-password"
+            type="password"
+            minlength="12"
+            autocomplete="new-password"
+          />
+        </label>
+        <p class="dialog-hint" id="user-hint">
+          Mínimo 12 caracteres, com 3 destes: minúscula, maiúscula, número,
+          símbolo. A pessoa troca a senha no primeiro login.
+        </p>
+        <div class="dialog-actions">
+          <button type="button" id="user-cancel">Cancelar</button>
+          <button type="submit" class="primary" id="user-save">Criar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="qr-dialog">
+      <h2>QR code do Duo</h2>
+      <p class="dialog-hint" id="qr-dialog-msg"></p>
+      <div style="text-align: center">
+        <img
+          id="qr-dialog-img"
+          alt="QR code de registro do Duo Mobile"
+          style="
+            width: 240px;
+            height: 240px;
+            background: #fff;
+            padding: 8px;
+            border-radius: 8px;
+          "
+        />
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="qr-dialog-close">Fechar</button>
+      </div>
+    </dialog>
+    <h1>AEGIS</h1>
+    <p class="sub">
+      Painel web — apenas loopback (127.0.0.1:8080). Tor transparente +
+      fail-closed.
+    </p>
+
+    <div id="mfa-banner" class="mfa-banner" hidden>
+      <strong>Segundo fator pendente.</strong>
+      <span>
+        O uso do painel exige o Cisco Duo. Abra a página
+        <em>Cisco Duo</em>, escaneie o QR code e confirme o código do app.
+      </span>
+      <button type="button" id="mfa-go">Ir para o Duo</button>
+    </div>
+
+    <div class="grid">
+      <div class="card" id="users-card" data-perm="users.manage" hidden>
+        <h2>Usuários</h2>
+        <div class="row">
+          <span class="hint" id="users-summary">—</span>
+          <button class="primary" id="btn-user-new">Novo usuário</button>
+        </div>
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Usuário</th>
+              <th>Perfil</th>
+              <th>Situação</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="users-body"></tbody>
+        </table>
+        <span class="hint">
+          O administrador principal só é criado pelo servidor
+          (<code>manage.py</code>). Aqui você gerencia os administradores
+          medianos e os usuários.
+        </span>
+      </div>
+
+      <div class="card" data-perm="tor.control">
+        <h2>Tor</h2>
+        <div class="row">
+          <span id="tor-txt">—</span>
+          <div>
+            <button
+              id="btn-tor-on"
+              class="primary"
+              onclick="api('POST', '/api/tor/start')"
+            >
+              Ligar
+            </button>
+            <button
+              id="btn-tor-off"
+              class="warn"
+              onclick="api('POST', '/api/tor/stop')"
+            >
+              Desligar
+            </button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="badge" id="tor-badge">—</span>
+          <span class="hint">saida: <b id="exit-country">—</b></span>
+        </div>
+      </div>
+
+      <div class="card" data-perm="dns.control">
+        <h2>DNS (dnsmasq local)</h2>
+        <div class="row">
+          <span id="dns-txt">—</span>
+          <div>
+            <button
+              id="btn-dns-on"
+              class="primary"
+              onclick="api('POST', '/api/dns/on')"
+            >
+              Ligar
+            </button>
+            <button
+              id="btn-dns-off"
+              class="warn"
+              onclick="api('POST', '/api/dns/off')"
+            >
+              Desligar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-perm="mac.control">
+        <h2>MAC</h2>
+        <div class="row">
+          <span id="mac-txt">—</span>
+          <div style="display: flex; gap: 6px">
+            <button id="btn-mac-on" class="primary" onclick="macToggle('on')">
+              Aleatorizar agora
+            </button>
+            <button id="btn-mac-off" class="warn" onclick="macToggle('off')">
+              Restaurar
+            </button>
+          </div>
+        </div>
+        <div class="row">
+          <label
+            ><input
+              type="checkbox"
+              id="mac-periodic"
+              onchange="macPeriodic(this.checked)"
+            />
+            Rotacao periodica (15 min)</label
+          >
+          <span class="badge" id="mac-badge">—</span>
+        </div>
+      </div>
+
+      <div class="card" data-perm="bridge.control">
+        <h2>Bridges obfs4 (ocultar uso do Tor)</h2>
+        <div
+          class="row"
+          style="flex-direction: column; align-items: flex-start"
+        >
+          <label
+            ><input
+              type="checkbox"
+              id="bridge-toggle"
+              onchange="bridgeToggle(this.checked)"
+            />
+            Ativar bridges</label
+          >
+          <textarea
+            id="bridge-list"
+            placeholder="uma bridge obfs4 por linha"
+          ></textarea>
+          <button
+            class="primary"
+            style="align-self: flex-start; margin-top: 6px"
+            onclick="bridgeSet()"
+          >
+            Salvar bridges
+          </button>
+          <span class="badge" id="bridge-badge">—</span>
+        </div>
+      </div>
+
+      <div class="card" data-perm="lan.control">
+        <h2>Isolamento de LAN</h2>
+        <div class="row">
+          <label
+            ><input
+              type="checkbox"
+              id="lan-isolate"
+              onchange="lanToggle(this.checked)"
+            />
+            Bloquear LAN direta no firewall</label
+          >
+          <span class="badge" id="lan-badge">—</span>
+          <span class="hint">1 = so Tor; 0 = LAN direta permitida</span>
+        </div>
+      </div>
+
+      <div class="card" data-perm="firewall.control">
+        <h2>Desfazer tudo</h2>
+        <p style="font-size: 0.8rem; color: #aaa; margin: 0 0 10px">
+          Volta a rede normal (firewall, DNS, MAC de fabrica, Tor parado).
+        </p>
+        <button class="warn primary" onclick="desfazer()">Desfazer tudo</button>
+        <span class="hint">irreversível sem backup manual</span>
+      </div>
+    </div>
+
+    <div id="msg"></div>
+
+    <footer>AEGIS v1 — apenas loopback, sem acesso externo.</footer>
+
+    <script>
+      // Os chamadores passam o caminho completo ("/api/...").
+
+      function showMsg(text, kind) {
+        const el = document.getElementById("msg");
+        el.textContent = text;
+        el.className = kind === "ok" ? "ok" : "err";
+        el.style.display = "block";
+        setTimeout(() => {
+          el.style.display = "none";
+        }, 5000);
+      }
+
+      function setBadge(id, ok) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = ok ? "ativo" : "inativo";
+        el.className = "badge " + (ok ? "ok" : "bad");
+      }
+
+      function showMfaBanner() {
+        const banner = document.getElementById("mfa-banner");
+        if (banner) banner.hidden = false;
+      }
+
+      function goToDuo() {
+        window.location.href = "/duo";
+      }
+
+      function getCookie(name) {
+        const prefix = name + "=";
+        const parts = document.cookie ? document.cookie.split("; ") : [];
+        for (const part of parts) {
+          if (part.startsWith(prefix)) {
+            return decodeURIComponent(part.slice(prefix.length));
+          }
+        }
+        return "";
+      }
+
+      async function api(method, path, body) {
+        const headers = { "Content-Type": "application/json" };
+        const csrf = getCookie("ts_csrf");
+        if (csrf) headers["X-CSRF-Token"] = csrf;
+        try {
+          const res = await fetch(path, {
+            method,
+            headers,
+            credentials: "same-origin",
+            cache: "no-store",
+            body: body ? JSON.stringify(body) : undefined,
+          });
+          if (res.status === 401) {
+            window.location.replace(
+              "/Login/login.html?next=" +
+                encodeURIComponent(window.location.pathname),
+            );
+            return { ok: false, json: {} };
+          }
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            if (res.status === 403 && json.code === "mfa_required") {
+              showMfaBanner();
+            } else if (res.status === 403 && json.code === "csrf") {
+              showMsg("Sessão expirada. Recarregando…", "err");
+              setTimeout(() => window.location.reload(), 1200);
+            } else {
+              showMsg(
+                (json.error || path) + " falhou (" + res.status + ")",
+                "err",
+              );
+            }
+          }
+          return { ok: res.ok, json };
+        } catch (e) {
+          showMsg("Erro de rede: " + e.message, "err");
+          return { ok: false, json: {} };
+        }
+      }
+
+      // ---------- perfis / permissões ----------
+
+      const ROLE_LABELS = {
+        admin: "Administrador principal",
+        operator: "Administrador mediano",
+        viewer: "Usuário",
+      };
+      let currentPermissions = [];
+
+      function roleLabel(role) {
+        return ROLE_LABELS[role] || role;
+      }
+
+      function applyPermissions() {
+        document.querySelectorAll(".card[data-perm]").forEach((card) => {
+          const allowed = currentPermissions.includes(card.dataset.perm);
+          card.classList.toggle("readonly", !allowed);
+          if (!allowed && !card.querySelector(".readonly-note")) {
+            const note = document.createElement("span");
+            note.className = "readonly-note";
+            note.textContent =
+              "somente leitura — seu perfil não pode alterar esta seção";
+            card.append(note);
+          }
+        });
+        const usersCard = document.getElementById("users-card");
+        if (usersCard) {
+          usersCard.hidden = !currentPermissions.includes("users.manage");
+        }
+      }
+
+      // ---------- usuários ----------
+
+      const userDialog = document.getElementById("user-dialog");
+      const userForm = document.getElementById("user-form");
+      const userMsg = document.getElementById("user-msg");
+      const userSave = document.getElementById("user-save");
+      let userDialogMode = "create";
+      let editingUser = null;
+
+      function setUserMsg(text, ok) {
+        userMsg.textContent = text || "";
+        userMsg.className = "dialog-msg" + (ok ? " ok" : "");
+      }
+
+      function openUserForm(mode, user) {
+        userDialogMode = mode;
+        editingUser = user || null;
+        setUserMsg("");
+        userForm.reset();
+        const creating = mode === "create";
+        document.getElementById("user-dialog-title").textContent = creating
+          ? "Novo usuário"
+          : "Redefinir senha";
+        document.getElementById("user-username-row").hidden = !creating;
+        document.getElementById("user-email-row").hidden = !creating;
+        document.getElementById("user-role-row").hidden = !creating;
+        document.getElementById("user-password-label").textContent = creating
+          ? "Senha inicial"
+          : `Nova senha de ${user ? user.username : ""}`;
+        document.getElementById("user-hint").textContent = creating
+          ? "Mínimo 12 caracteres, com 3 destes: minúscula, maiúscula, número, símbolo. A pessoa troca a senha no primeiro login."
+          : "A senha atual será substituída e todas as sessões dessa conta serão encerradas.";
+        userSave.textContent = creating ? "Criar" : "Salvar";
+        if (!userDialog.open) userDialog.showModal();
+        const focusEl = creating
+          ? document.getElementById("user-username")
+          : document.getElementById("user-password");
+        focusEl.focus();
+      }
+
+      document
+        .getElementById("btn-user-new")
+        .addEventListener("click", () => openUserForm("create"));
+      document
+        .getElementById("user-cancel")
+        .addEventListener("click", () => userDialog.close());
+
+      async function loadUsers() {
+        if (!currentPermissions.includes("users.manage")) return;
+        const { ok, json } = await api("GET", "/api/users");
+        if (!ok) return;
+        renderUsers(json.users || []);
+      }
+
+      function renderUsers(users) {
+        const body = document.getElementById("users-body");
+        body.textContent = "";
+        const ativos = users.filter((u) => u.is_active).length;
+        document.getElementById("users-summary").textContent =
+          users.length + " conta(s) · " + ativos + " ativa(s)";
+
+        for (const user of users) {
+          const tr = document.createElement("tr");
+
+          const tdName = document.createElement("td");
+          const strong = document.createElement("strong");
+          strong.textContent = user.username;
+          const mail = document.createElement("div");
+          mail.className = "hint";
+          mail.textContent = user.email;
+          tdName.append(strong, mail);
+
+          const tdRole = document.createElement("td");
+          if (user.role === "admin") {
+            tdRole.textContent = roleLabel(user.role);
+          } else {
+            const select = document.createElement("select");
+            select.setAttribute("aria-label", "Perfil de " + user.username);
+            for (const role of ["viewer", "operator"]) {
+              const opt = document.createElement("option");
+              opt.value = role;
+              opt.textContent = roleLabel(role);
+              if (user.role === role) opt.selected = true;
+              select.append(opt);
+            }
+            select.addEventListener("change", () =>
+              patchUser(user, { role: select.value }),
+            );
+            tdRole.append(select);
+          }
+
+          const tdState = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = "badge " + (user.is_active ? "ok" : "bad");
+          badge.textContent = user.is_active ? "ativo" : "inativo";
+          const mfa = document.createElement("div");
+          mfa.className = "hint";
+          mfa.textContent = "MFA: " + (user.mfa_state || "—");
+          tdState.append(badge, mfa);
+
+          const tdActions = document.createElement("td");
+          if (user.role === "admin") {
+            const note = document.createElement("span");
+            note.className = "hint";
+            note.textContent = "gerido pelo servidor";
+            tdActions.append(note);
+          } else {
+            const pw = document.createElement("button");
+            pw.textContent = "Nova senha";
+            pw.addEventListener("click", () => openUserForm("password", user));
+
+            const toggle = document.createElement("button");
+            toggle.className = user.is_active ? "warn" : "";
+            toggle.textContent = user.is_active ? "Desativar" : "Ativar";
+            toggle.addEventListener("click", () =>
+              patchUser(user, { is_active: !user.is_active }),
+            );
+
+            tdActions.append(pw, toggle);
+
+            if (user.mfa_state !== "active") {
+              const invite = document.createElement("button");
+              invite.textContent = "QR Duo";
+              invite.addEventListener("click", () => inviteUser(user));
+              tdActions.append(invite);
+            }
+          }
+
+          tr.append(tdName, tdRole, tdState, tdActions);
+          body.append(tr);
+        }
+      }
+
+      async function patchUser(user, patch) {
+        const res = await api("PATCH", "/api/users/" + user.id, patch);
+        if (res.ok) showMsg("Conta atualizada.", "ok");
+        loadUsers();
+      }
+
+      async function inviteUser(user) {
+        const res = await api("POST", "/api/users/" + user.id + "/invite");
+        if (res.ok) {
+          if (typeof res.json.qr === "string" && res.json.qr.startsWith("data:image/")) {
+            document.getElementById("qr-dialog-img").src = res.json.qr;
+            document.getElementById("qr-dialog-msg").textContent =
+              res.json.message || "Mostre o QR para a pessoa escanear.";
+            document.getElementById("qr-dialog").showModal();
+          } else {
+            showMsg(res.json.message || "QR code gerado.", "ok");
+          }
+        }
+        loadUsers();
+      }
+
+      userForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        setUserMsg("");
+        userSave.disabled = true;
+        try {
+          const password = document.getElementById("user-password").value;
+          let res;
+          if (userDialogMode === "create") {
+            res = await api("POST", "/api/users", {
+              username: document.getElementById("user-username").value.trim(),
+              email: document.getElementById("user-email").value.trim(),
+              role: document.getElementById("user-role").value,
+              password,
+              must_change_password: true,
+            });
+          } else {
+            res = await api("PATCH", "/api/users/" + editingUser.id, {
+              password,
+              must_change_password: true,
+            });
+          }
+          if (!res.ok) {
+            setUserMsg(
+              res.json.error || "não foi possível salvar a conta",
+              false,
+            );
+            return;
+          }
+          userDialog.close();
+          showMsg(
+            userDialogMode === "create"
+              ? "Usuário criado. Entregue a senha inicial."
+              : "Senha redefinida; as sessões antigas foram encerradas.",
+            "ok",
+          );
+          loadUsers();
+        } finally {
+          userSave.disabled = false;
+        }
+      });
+
+      async function load() {
+        const { ok, json } = await api("GET", "/api/status");
+        if (!ok) return;
+        // Tor
+        setBadge("tor-badge", json.tor);
+        document.getElementById("tor-txt").textContent = json.tor
+          ? "Tor online"
+          : "Tor offline";
+        document.getElementById("exit-country").textContent =
+          json.exit_country || "—";
+        document.getElementById("btn-tor-on").disabled = json.tor;
+        document.getElementById("btn-tor-off").disabled = !json.tor;
+
+        // DNS
+        setBadge("dns-badge", json.dnsmasq);
+        document.getElementById("dns-txt").textContent = json.dnsmasq
+          ? "dnsmasq ativo (:53)"
+          : "dnsmasq parado";
+        document.getElementById("btn-dns-on").disabled = json.dnsmasq;
+        document.getElementById("btn-dns-off").disabled = !json.dnsmasq;
+
+        // MAC
+        document.getElementById("mac-txt").textContent = json.mac || "—";
+        document.getElementById("mac-badge").textContent =
+          json.mac_rotate_periodic
+            ? "periodico: ligado"
+            : "periodico: desligado";
+        document.getElementById("mac-badge").className =
+          "badge " + (json.mac_rotate_periodic ? "ok" : "bad");
+        document.getElementById("mac-periodic").checked =
+          json.mac_rotate_periodic;
+
+        // Bridges
+        document.getElementById("bridge-toggle").checked = json.use_bridges;
+        document.getElementById("bridge-list").value = (
+          json.bridges || []
+        ).join("\n");
+        setBadge("bridge-badge", json.use_bridges);
+
+        // LAN
+        document.getElementById("lan-isolate").checked = json.lan_isolate;
+        setBadge("lan-badge", json.lan_isolate);
+      }
+
+      async function macToggle(action) {
+        const res = await api("POST", "/api/mac/" + action);
+        if (res.ok) load();
+      }
+
+      async function macPeriodic(enable) {
+        const res = await api("POST", "/api/mac/periodic", { enable });
+        if (res.ok) load();
+      }
+
+      async function bridgeToggle(enable) {
+        await api("POST", "/api/bridge/" + (enable ? "on" : "off"));
+        load();
+      }
+
+      async function bridgeSet() {
+        const bridges = document.getElementById("bridge-list").value;
+        const res = await api("POST", "/api/bridge/set", { bridges });
+        if (res.ok) showMsg("Bridges salvas e Tor reiniciado.", "ok");
+        load();
+      }
+
+      async function lanToggle(enable) {
+        await api("POST", "/api/lan/" + (enable ? "on" : "off"));
+        load();
+      }
+
+      async function desfazer() {
+        if (
+          !confirm(
+            "Isso desliga o Tor, o firewall e restaura a rede normal. Continuar?",
+          )
+        )
+          return;
+        const res = await api("POST", "/api/desfazer");
+        if (res.ok) showMsg("Desfeito. Rede normal de volta.", "ok");
+        load();
+      }
+
+      // ---------- sessão / senha ----------
+
+      const pwDialog = document.getElementById("pw-dialog");
+      const pwForm = document.getElementById("pw-form");
+      const pwMsg = document.getElementById("pw-msg");
+      const pwCancel = document.getElementById("pw-cancel");
+      const pwSave = document.getElementById("pw-save");
+      let forcedPasswordChange = false;
+      let mustChangePassword = false;
+      let pollingStarted = false;
+      let currentUserEmail = "";
+      let mfaPending = false;
+
+      function setPwMsg(text, ok) {
+        pwMsg.textContent = text || "";
+        pwMsg.className = "dialog-msg" + (ok ? " ok" : "");
+      }
+
+      function openPasswordDialog(forced) {
+        forcedPasswordChange = !!forced;
+        pwCancel.hidden = !!forced;
+        setPwMsg("");
+        pwForm.reset();
+        if (!pwDialog.open) pwDialog.showModal();
+        document.getElementById("pw-current").focus();
+      }
+
+      pwDialog.addEventListener("cancel", (event) => {
+        if (forcedPasswordChange) event.preventDefault();
+      });
+
+      pwCancel.addEventListener("click", () => {
+        if (!forcedPasswordChange) pwDialog.close();
+      });
+
+      document
+        .getElementById("btn-change-password")
+        .addEventListener("click", () => openPasswordDialog(false));
+
+      pwForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        setPwMsg("");
+        pwSave.disabled = true;
+        try {
+          const res = await api("POST", "/api/auth/password", {
+            current_password: document.getElementById("pw-current").value,
+            new_password: document.getElementById("pw-new").value,
+          });
+          if (res.ok) {
+            const wasForced = forcedPasswordChange;
+            forcedPasswordChange = false;
+            mustChangePassword = false;
+            pwDialog.close();
+            showMsg("Senha alterada com sucesso.", "ok");
+            if (wasForced) {
+              if (mfaPending) goToDuo();
+              else startPolling();
+            }
+          } else {
+            setPwMsg(res.json.error || "não foi possível alterar a senha", false);
+          }
+        } finally {
+          pwSave.disabled = false;
+        }
+      });
+
+      async function loadSession() {
+        try {
+          const res = await fetch("/api/auth/session", {
+            credentials: "same-origin",
+            cache: "no-store",
+          });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || !json.authenticated) {
+            window.location.replace("/Login/login.html?next=%2F");
+            return false;
+          }
+          document.getElementById("user-info").textContent =
+            json.user.username;
+          document.getElementById("user-role").textContent =
+            "· " + (json.user.role_label || roleLabel(json.user.role));
+          currentPermissions = json.permissions || [];
+          currentUserEmail = json.user.email || "";
+          mustChangePassword = !!json.user.must_change_password;
+          mfaPending = !!(json.mfa_required && json.mfa_state === "pending");
+          if (mfaPending) showMfaBanner();
+          if (mustChangePassword) openPasswordDialog(true);
+          return true;
+        } catch (_) {
+          window.location.replace("/Login/login.html");
+          return false;
+        }
+      }
+
+      function startPolling() {
+        if (pollingStarted) return;
+        pollingStarted = true;
+        load();
+        loadUsers();
+        setInterval(load, 10000);
+      }
+
+      async function logout() {
+        await api("POST", "/api/auth/logout");
+        window.location.replace("/Login/login.html");
+      }
+
+      document.getElementById("btn-logout").addEventListener("click", logout);
+      document.getElementById("mfa-go").addEventListener("click", goToDuo);
+      document
+        .getElementById("qr-dialog-close")
+        .addEventListener("click", () => {
+          document.getElementById("qr-dialog").close();
+        });
+
+      (async function boot() {
+        if (!(await loadSession())) return;
+        applyPermissions();
+        if (mustChangePassword) return;
+        if (mfaPending) {
+          goToDuo();
+          return;
+        }
+        startPolling();
+      })();
+    </script>
+  </body>
+</html>

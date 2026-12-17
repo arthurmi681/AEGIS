@@ -1,0 +1,1149 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>AEGIS · Cisco Duo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      /* Elementos com `display` próprio ignoram o atributo hidden; força. */
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+        background: #0b0c10;
+        color: #c5c6c7;
+        margin: 0;
+        padding: 24px;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 1.25rem;
+        color: #66fcf1;
+      }
+      h2 {
+        margin: 0 0 12px;
+        font-size: 1rem;
+        color: #66fcf1;
+      }
+      .sub {
+        color: #888;
+        font-size: 0.85rem;
+        margin-bottom: 20px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding: 8px 12px;
+        background: #1f2833;
+        border: 1px solid #333;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        flex-wrap: wrap;
+      }
+      .topbar .who {
+        color: #66fcf1;
+        font-weight: 600;
+      }
+      .topbar .role {
+        color: #888;
+        font-weight: 400;
+      }
+      .topbar-link {
+        color: #66fcf1;
+        text-decoration: none;
+        border: 1px solid #45a29e;
+        border-radius: 6px;
+        padding: 4px 10px;
+        margin-right: 8px;
+        font-size: 0.8rem;
+        display: inline-block;
+      }
+      .topbar-link:hover {
+        background: #223;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+      .card {
+        background: #1f2833;
+        border: 1px solid #333;
+        border-radius: 10px;
+        padding: 16px;
+      }
+      .card.wide {
+        grid-column: 1 / -1;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      button {
+        background: #0b0c10;
+        color: #c5c6c7;
+        border: 1px solid #45a29e;
+        border-radius: 6px;
+        padding: 7px 12px;
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+      button:hover:not(:disabled) {
+        background: #223;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      button.primary {
+        background: #45a29e;
+        color: #0b0c10;
+        font-weight: 600;
+      }
+      button.warn {
+        border-color: #ff6b6b;
+        color: #ff9a9a;
+      }
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        border: 1px solid #555;
+        color: #aaa;
+      }
+      .badge.ok {
+        border-color: #45a29e;
+        color: #66fcf1;
+      }
+      .badge.bad {
+        border-color: #ff6b6b;
+        color: #ff9a9a;
+      }
+      .hint {
+        display: block;
+        color: #888;
+        font-size: 0.78rem;
+        line-height: 1.45;
+        margin-top: 6px;
+      }
+      .hint[hidden] {
+        display: none;
+      }
+      .hint.ok {
+        color: #a4ffb1;
+      }
+      .hint.bad {
+        color: #ff9a9a;
+      }
+      .hint code {
+        color: #66fcf1;
+      }
+      ul.clean {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      ul.clean li {
+        padding: 8px 0;
+        border-bottom: 1px solid #2b3642;
+        font-size: 0.82rem;
+      }
+      ul.clean li:last-child {
+        border-bottom: 0;
+      }
+      .qr-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        margin: 12px 0;
+      }
+      .qr-box img {
+        width: 240px;
+        height: 240px;
+        image-rendering: pixelated;
+        background: #fff;
+        border-radius: 8px;
+        padding: 8px;
+        border: 1px solid #45a29e;
+      }
+      .qr-box[hidden] {
+        display: none;
+      }
+      label.field {
+        display: block;
+        font-size: 0.78rem;
+        color: #888;
+        margin: 12px 0 4px;
+      }
+      input[type="text"] {
+        width: 100%;
+        background: #0b0c10;
+        color: #c5c6c7;
+        border: 1px solid #444;
+        border-radius: 6px;
+        padding: 9px 10px;
+        font-size: 1rem;
+        letter-spacing: 0.2em;
+      }
+      input[type="text"]:focus {
+        outline: none;
+        border-color: #45a29e;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      #msg {
+        margin-top: 14px;
+        padding: 8px 12px;
+        border-radius: 6px;
+        display: none;
+        font-size: 0.85rem;
+      }
+      #msg.err {
+        display: block;
+        background: #451010;
+        border: 1px solid #ff6b6b;
+        color: #ff9a9a;
+      }
+      #msg.ok {
+        display: block;
+        background: #0b6623;
+        border: 1px solid #a4ffb1;
+        color: #a4ffb1;
+      }
+      details {
+        margin-top: 10px;
+        font-size: 0.78rem;
+        color: #888;
+      }
+      details pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: #0b0c10;
+        border: 1px solid #333;
+        border-radius: 6px;
+        padding: 10px;
+        color: #9fb3c8;
+        max-height: 280px;
+        overflow: auto;
+      }
+      .steps {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 0.82rem;
+        line-height: 1.6;
+        color: #aaa;
+      }
+      .steps li {
+        margin-bottom: 4px;
+      }
+    </style>
+    <style>
+      @font-face {
+        font-family: "Monaco";
+        src: url("/fonts/monaco/monaco-portugues.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: dark;
+        --duo-bg: rgba(7, 7, 7, 0.9);
+        --duo-border: rgba(255, 255, 255, 0.16);
+        --duo-muted: #aaa;
+        --duo-red: #ff1919;
+      }
+
+      body {
+        width: min(100%, 1420px);
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: clamp(14px, 3vw, 42px);
+        color: #f4f4f4;
+        font-family: "Monaco", "Roboto Mono", ui-monospace, monospace;
+        line-height: 1.55;
+        background:
+          linear-gradient(rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.48)),
+          #000 url("/img/back.webp") center / cover fixed no-repeat;
+      }
+
+      h1 {
+        margin: 6px 0 6px;
+        color: #fff;
+        font-size: clamp(1.7rem, 3.5vw, 2.6rem);
+        letter-spacing: 0.16em;
+        text-wrap: balance;
+      }
+
+      h2 {
+        margin: 0 0 14px;
+        padding-bottom: 11px;
+        color: #fff;
+        border-bottom: 1px solid var(--duo-border);
+        font-size: 0.84rem;
+        letter-spacing: 0.1em;
+        line-height: 1.5;
+        text-transform: uppercase;
+      }
+
+      .sub {
+        max-width: 760px;
+        margin: 0 0 24px;
+        color: #bbb;
+        font-size: 0.8rem;
+      }
+
+      .topbar,
+      .card {
+        color: #f4f4f4;
+        background: var(--duo-bg);
+        border: 1px solid var(--duo-border);
+        border-radius: 0;
+        box-shadow: none;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+
+      .topbar {
+        min-height: 56px;
+        margin-bottom: 30px;
+        padding: 10px 14px;
+      }
+
+      .topbar .who,
+      .topbar-link {
+        color: #fff;
+      }
+
+      .topbar .role,
+      .hint,
+      details {
+        color: var(--duo-muted);
+      }
+
+      .topbar-link {
+        min-height: 36px;
+        margin-right: 6px;
+        padding: 6px 10px;
+        border: 1px solid var(--duo-border);
+        border-radius: 0;
+        transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+      }
+
+      .topbar-link:hover {
+        color: #fff;
+        background: rgba(127, 0, 0, 0.26);
+        border-color: var(--duo-red);
+      }
+
+      .grid {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 14px;
+      }
+
+      .card {
+        min-width: 0;
+        padding: clamp(16px, 2vw, 24px);
+        border-top: 2px solid rgba(255, 255, 255, 0.3);
+        transition: border-color 180ms ease, background 180ms ease;
+      }
+
+      .card:hover {
+        border-top-color: var(--duo-red);
+        background: rgba(12, 8, 8, 0.95);
+      }
+
+      #enroll-card {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        border-top-color: var(--duo-red);
+      }
+
+      #enroll-card h2 {
+        font-size: 0.95rem;
+      }
+
+      .row {
+        min-height: 36px;
+        padding: 5px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 3px 9px;
+        border: 1px solid #666;
+        border-radius: 0;
+        font-size: 0.68rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .badge.ok {
+        border-color: #58b66b;
+        color: #b7f5c1;
+        background: rgba(14, 75, 29, 0.3);
+      }
+
+      .badge.bad {
+        border-color: #a83e3e;
+        color: #ffaaaa;
+        background: rgba(93, 12, 12, 0.32);
+      }
+
+      .hint {
+        font-size: 0.75rem;
+        overflow-wrap: anywhere;
+      }
+
+      .hint.ok {
+        color: #b7f5c1;
+      }
+
+      .hint.bad {
+        color: #ffaaaa;
+      }
+
+      .hint code {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+        padding: 1px 4px;
+      }
+
+      ul.clean li {
+        padding: 10px 0;
+        border-bottom-color: rgba(255, 255, 255, 0.1);
+        overflow-wrap: anywhere;
+      }
+
+      .steps {
+        padding-left: 22px;
+        color: #ccc;
+      }
+
+      .steps li {
+        padding-left: 4px;
+        margin-bottom: 8px;
+      }
+
+      .steps li::marker {
+        color: var(--duo-red);
+        font-weight: 700;
+      }
+
+      .actions {
+        gap: 8px;
+      }
+
+      button {
+        min-height: 40px;
+        padding: 8px 13px;
+        color: #f1f1f1;
+        background: rgba(32, 32, 32, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 0;
+        font: inherit;
+        font-size: 0.72rem;
+        transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+      }
+
+      button:hover:not(:disabled),
+      button:focus-visible {
+        color: #fff;
+        background: rgba(127, 0, 0, 0.36);
+        border-color: var(--duo-red);
+      }
+
+      button.primary {
+        color: #fff;
+        background: rgba(95, 0, 0, 0.52);
+        border-color: rgba(255, 25, 25, 0.76);
+      }
+
+      button.primary:hover:not(:disabled) {
+        color: #fff;
+        background: #7f0000;
+      }
+
+      button.warn {
+        border-color: rgba(255, 100, 100, 0.6);
+        color: #ffaaaa;
+      }
+
+      button:disabled {
+        opacity: 0.48;
+      }
+
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--duo-red);
+        outline-offset: 3px;
+      }
+
+      .qr-box {
+        gap: 14px;
+        margin: 22px auto;
+        padding: 20px 14px;
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid rgba(255, 255, 255, 0.13);
+      }
+
+      .qr-box img {
+        display: block;
+        width: min(100%, 300px);
+        height: auto;
+        aspect-ratio: 1;
+        object-fit: contain;
+        padding: 14px;
+        background: #fff;
+        border: 2px solid #fff;
+        border-radius: 0;
+        image-rendering: pixelated;
+      }
+
+      #qr-info {
+        max-width: 360px;
+        text-align: center;
+        color: #ddd;
+        overflow-wrap: anywhere;
+      }
+
+      label.field {
+        margin: 18px 0 7px;
+        color: #ddd;
+      }
+
+      input[type="text"] {
+        min-height: 54px;
+        padding: 12px 14px;
+        color: #fff;
+        background: rgba(0, 0, 0, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 0;
+        font: inherit;
+        font-size: 1.15rem;
+        letter-spacing: 0.28em;
+        text-align: center;
+      }
+
+      input[type="text"]:focus {
+        border-color: var(--duo-red);
+        outline: 2px solid rgba(255, 25, 25, 0.45);
+        outline-offset: 2px;
+      }
+
+      #msg {
+        padding: 12px 14px;
+        border-radius: 0;
+        border-left: 3px solid currentColor;
+      }
+
+      #msg.err {
+        color: #ffb2b2;
+        background: rgba(69, 16, 16, 0.92);
+      }
+
+      #msg.ok {
+        color: #b7f5c1;
+        background: rgba(11, 65, 27, 0.92);
+      }
+
+      details {
+        margin-top: 16px;
+      }
+
+      details summary {
+        width: fit-content;
+        cursor: pointer;
+      }
+
+      details pre {
+        color: #ddd;
+        background: rgba(0, 0, 0, 0.7);
+        border-color: var(--duo-border);
+        border-radius: 0;
+        overflow-wrap: anywhere;
+      }
+
+      @media (max-width: 760px) {
+        body {
+          padding: 14px;
+          background-attachment: scroll;
+        }
+
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        #enroll-card {
+          grid-column: auto;
+          grid-row: auto;
+        }
+
+        .topbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .topbar > span:last-child {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+
+        .topbar-link {
+          margin-right: 0;
+        }
+
+        .qr-box img {
+          width: min(78vw, 300px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <span>
+        <span class="who" id="user-info">—</span>
+        <span class="role" id="user-role"></span>
+      </span>
+      <span>
+        <a class="topbar-link" href="/">Painel</a>
+        <button id="btn-logout" class="warn">Sair</button>
+      </span>
+    </header>
+
+    <h1>Cisco Duo</h1>
+    <p class="sub">
+      Verificação em duas etapas do AEGIS. O QR code registra o Duo Mobile;
+      depois cada login pede o código do app ou um push.
+    </p>
+
+    <div id="msg" role="alert" aria-live="polite"></div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Situação</h2>
+        <div class="row">
+          <span>Segundo fator</span>
+          <span class="badge" id="mfa-badge">—</span>
+        </div>
+        <div class="row">
+          <span>Conta no Duo</span>
+          <span class="badge" id="duo-badge">—</span>
+        </div>
+        <div class="row">
+          <span>Código do app</span>
+          <span class="badge" id="otp-badge">—</span>
+        </div>
+        <ul class="clean" id="status-list"></ul>
+        <div id="status-warnings"></div>
+        <details>
+          <summary>Diagnóstico completo</summary>
+          <pre id="diag">—</pre>
+        </details>
+      </div>
+
+      <div class="card" id="enroll-card">
+        <h2>Registrar este celular</h2>
+        <ol class="steps">
+          <li>Toque em <strong>Gerar QR code</strong>.</li>
+          <li>Abra o Duo Mobile e escaneie o código.</li>
+          <li>Digite o código de 6 dígitos mostrado no app.</li>
+        </ol>
+        <div class="actions">
+          <button class="primary" id="btn-enroll">Gerar QR code</button>
+        </div>
+        <div class="qr-box" id="qr-box" hidden>
+          <img id="qr-img" alt="QR code de registro do Duo Mobile" />
+          <span class="hint" id="qr-info">—</span>
+        </div>
+        <label class="field" for="code">Código do app Duo</label>
+        <input
+          type="text"
+          id="code"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="16"
+          placeholder="123456"
+        />
+        <div class="actions">
+          <button class="primary" id="btn-verify">Confirmar código</button>
+          <button id="btn-push">Enviar push</button>
+        </div>
+        <span class="hint" id="enroll-msg">
+          O QR expira em alguns minutos; se expirar, gere outro.
+        </span>
+      </div>
+
+      <div class="card">
+        <h2>Aparelhos</h2>
+        <ul class="clean" id="device-list">
+          <li class="hint">Carregando…</li>
+        </ul>
+        <span class="hint" id="device-hint" hidden>
+          Nenhum aparelho com <code>mobile_otp</code>: o Duo recusa código de
+          6 dígitos — gere um QR novo para reativar o Duo Mobile.
+        </span>
+      </div>
+
+      <div class="card wide" id="sync-card" hidden>
+        <h2>Sincronizar com o banco do Duo</h2>
+        <p class="hint" style="margin-top: 0">
+          Lê os usuários e telefones do Duo (somente leitura) e atualiza o
+          registro local: quem já está registrado e com aparelho ativado passa
+          a ter o segundo fator ativo no painel. Nenhuma conta local é apagada.
+        </p>
+        <div class="actions">
+          <button class="primary" id="btn-sync">Sincronizar agora</button>
+        </div>
+        <div id="sync-result"></div>
+      </div>
+    </div>
+
+    <script>
+      const mfaBadge = document.getElementById("mfa-badge");
+      const duoBadge = document.getElementById("duo-badge");
+      const otpBadge = document.getElementById("otp-badge");
+      const statusList = document.getElementById("status-list");
+      const warningsEl = document.getElementById("status-warnings");
+      const diagEl = document.getElementById("diag");
+      const qrBox = document.getElementById("qr-box");
+      const qrImg = document.getElementById("qr-img");
+      const qrInfo = document.getElementById("qr-info");
+      const enrollMsg = document.getElementById("enroll-msg");
+      const btnEnroll = document.getElementById("btn-enroll");
+      const btnVerify = document.getElementById("btn-verify");
+      const btnPush = document.getElementById("btn-push");
+      const btnSync = document.getElementById("btn-sync");
+      const codeInput = document.getElementById("code");
+
+      let pollTimer = null;
+      let pollUntil = 0;
+      let permissions = [];
+
+      function getCookie(name) {
+        const prefix = name + "=";
+        const parts = document.cookie ? document.cookie.split("; ") : [];
+        for (const part of parts) {
+          if (part.startsWith(prefix)) {
+            return decodeURIComponent(part.slice(prefix.length));
+          }
+        }
+        return "";
+      }
+
+      function showMsg(text, ok) {
+        const el = document.getElementById("msg");
+        el.textContent = text;
+        el.className = ok ? "ok" : "err";
+      }
+
+      function clearMsg() {
+        document.getElementById("msg").className = "";
+      }
+
+      async function api(method, path, body) {
+        const headers = { "Content-Type": "application/json" };
+        const csrf = getCookie("ts_csrf");
+        if (csrf) headers["X-CSRF-Token"] = csrf;
+        try {
+          const res = await fetch(path, {
+            method,
+            headers,
+            credentials: "same-origin",
+            cache: "no-store",
+            body: body ? JSON.stringify(body) : undefined,
+          });
+          if (res.status === 401) {
+            const next = encodeURIComponent("/duo");
+            window.location.replace("/Login/login.html?next=" + next);
+            return { ok: false, json: {} };
+          }
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            if (res.status === 403 && json.code === "mfa_required") {
+              window.location.href = "/duo";
+            } else if (res.status === 403 && json.code === "must_change_password") {
+              window.location.href = "/";
+            }
+          }
+          return { ok: res.ok, json };
+        } catch (err) {
+          showMsg("Erro de rede: " + err.message, false);
+          return { ok: false, json: {} };
+        }
+      }
+
+      function setBadge(el, text, state) {
+        el.textContent = text;
+        el.className = "badge" + (state ? " " + state : "");
+      }
+
+      function addLine(label, value) {
+        const li = document.createElement("li");
+        li.textContent = label + ": " + value;
+        statusList.appendChild(li);
+      }
+
+      function renderWarnings(json) {
+        warningsEl.textContent = "";
+        const items = (json.warnings || []).concat(json.errors || []);
+        for (const text of items) {
+          const p = document.createElement("span");
+          p.className = "hint bad";
+          p.textContent = text;
+          warningsEl.appendChild(p);
+        }
+        if (json.enabled === false) {
+          const p = document.createElement("span");
+          p.className = "hint bad";
+          p.textContent =
+            "O Duo está desligado no servidor (DUO_ENABLED=0). Nada será " +
+            "enviado para a internet.";
+          warningsEl.appendChild(p);
+        }
+      }
+
+      function renderDevices(json) {
+        const list = document.getElementById("device-list");
+        list.textContent = "";
+        const authDevices = json.auth_devices || [];
+        const phones = json.phones || [];
+        if (!authDevices.length && !phones.length) {
+          const li = document.createElement("li");
+          li.className = "hint";
+          li.textContent =
+            "Nenhum aparelho no Duo. Gere o QR code para registrar.";
+          list.appendChild(li);
+          return;
+        }
+        for (const device of authDevices) {
+          const li = document.createElement("li");
+          const caps = device.capabilities || [];
+          li.textContent =
+            (device.name || "Aparelho") +
+            " · " +
+            (caps.length ? caps.join(", ") : "nenhum método disponível");
+          if (!caps.length) li.className = "hint bad";
+          list.appendChild(li);
+        }
+        for (const phone of phones) {
+          if (authDevices.some((d) => d.device === phone.phone_id)) continue;
+          const li = document.createElement("li");
+          li.textContent =
+            (phone.platform || "Telefone") +
+            (phone.model ? " " + phone.model : "") +
+            " · " +
+            (phone.activated ? "ativado" : "não ativado") +
+            " · " +
+            ((phone.capabilities || []).join(", ") || "sem métodos");
+          list.appendChild(li);
+        }
+        const anyOtp = [...authDevices, ...phones].some((d) =>
+          (d.capabilities || []).includes("mobile_otp"),
+        );
+        document.getElementById("device-hint").hidden = anyOtp;
+      }
+
+      async function loadStatus() {
+        const { ok, json } = await api("GET", "/api/duo/status");
+        if (!ok) return json;
+        statusList.textContent = "";
+        const active = json.mfa_state === "active";
+        setBadge(mfaBadge, active ? "ativo" : json.mfa_state || "—", active ? "ok" : "bad");
+        const enrolled = json.duo_user
+          ? json.duo_user.is_enrolled
+          : json.enrollment && json.enrollment.status === "active";
+        setBadge(duoBadge, enrolled ? "registrada" : "pendente", enrolled ? "ok" : "bad");
+        if (json.passcode_capable) {
+          setBadge(otpBadge, "disponível", "ok");
+        } else if (json.auth_devices && json.auth_devices.length) {
+          setBadge(otpBadge, "indisponível", "bad");
+        } else {
+          setBadge(otpBadge, "—", "");
+        }
+
+        if (json.duo_user) {
+          addLine(
+            "Usuário no Duo",
+            json.duo_user.username +
+              (json.duo_user.status ? " (" + json.duo_user.status + ")" : ""),
+          );
+        }
+        if (json.enrollment) {
+          addLine("Registro local", json.enrollment.status);
+          if (json.enrollment.last_error) {
+            addLine("Último erro", json.enrollment.last_error);
+          }
+        }
+        if (json.preauth) {
+          addLine(
+            "Preauth",
+            (json.preauth.result || "?") +
+              (json.preauth.status_msg ? " — " + json.preauth.status_msg : ""),
+          );
+        }
+        if (json.policy) {
+          addLine("Política", json.policy.name || json.policy.key || "global");
+        }
+        if (json.methods) {
+          addLine(
+            "Métodos permitidos",
+            (json.methods.allowed || []).join(", ") || "—",
+          );
+        }
+        renderWarnings(json);
+        renderDevices(json);
+        diagEl.textContent = JSON.stringify(json, null, 2);
+        if (active) {
+          enrollMsg.textContent =
+            "Segundo fator ativo. Você já pode entrar no painel.";
+          enrollMsg.className = "hint ok";
+        }
+        return json;
+      }
+
+      function stopPolling() {
+        if (pollTimer) window.clearInterval(pollTimer);
+        pollTimer = null;
+      }
+
+      async function pollOnce() {
+        const { ok, json } = await api("POST", "/api/duo/poll", {});
+        if (!ok) return;
+        if (json.activated) {
+          stopPolling();
+          if (json.state === "scanned_no_passcode") {
+            enrollMsg.textContent =
+              "QR lido, mas este aparelho não gera código (só push). " +
+              "Use “Enviar push” ou gere um QR novo com Duo Mobile atualizado.";
+            enrollMsg.className = "hint bad";
+          } else {
+            enrollMsg.textContent =
+              "QR lido! Agora informe o código de 6 dígitos do app.";
+            enrollMsg.className = "hint ok";
+            codeInput.focus();
+          }
+          loadStatus();
+        } else if (json.state === "expired") {
+          stopPolling();
+          enrollMsg.textContent =
+            "O QR expirou. Gere um novo código e escaneie de novo.";
+          enrollMsg.className = "hint bad";
+        } else if (Date.now() > pollUntil) {
+          stopPolling();
+        }
+      }
+
+      function startPolling(seconds) {
+        stopPolling();
+        pollUntil = Date.now() + Math.max(30, seconds || 600) * 1000;
+        pollTimer = window.setInterval(pollOnce, 4000);
+        window.setTimeout(pollOnce, 1500);
+      }
+
+      btnEnroll.addEventListener("click", async () => {
+        if (
+          btnEnroll.textContent.includes("novo") &&
+          !window.confirm(
+            "Gerar um novo QR reativa o aparelho no Duo. O registro atual " +
+              "só volta a valer depois de escanear o código. Continuar?",
+          )
+        ) {
+          return;
+        }
+        clearMsg();
+        btnEnroll.disabled = true;
+        enrollMsg.textContent = "Gerando QR code no Duo…";
+        enrollMsg.className = "hint";
+        try {
+          const { ok, json } = await api("POST", "/api/duo/enroll", {});
+          if (!ok) {
+            enrollMsg.textContent = json.error || "falha ao gerar o QR code";
+            enrollMsg.className = "hint bad";
+            return;
+          }
+          if (json.qr) {
+            qrImg.src = json.qr;
+            qrBox.hidden = false;
+            const modo =
+              json.mode === "activation"
+                ? "reativação do aparelho"
+                : "novo registro";
+            qrInfo.textContent =
+              "Modo: " +
+              modo +
+              " · válido por " +
+              Math.round((json.expires_in || 600) / 60) +
+              " min";
+            enrollMsg.textContent =
+              "Escaneie com o Duo Mobile. Esta página detecta sozinha quando " +
+              "o QR for lido.";
+            enrollMsg.className = "hint";
+            startPolling(json.expires_in);
+          } else {
+            enrollMsg.textContent =
+              json.message || "o Duo não devolveu um QR code";
+            enrollMsg.className = "hint bad";
+          }
+        } finally {
+          btnEnroll.disabled = false;
+        }
+      });
+
+      async function verify(push) {
+        clearMsg();
+        const passcode = codeInput.value.trim();
+        if (!push && !passcode) {
+          enrollMsg.textContent = "Informe o código de 6 dígitos do app.";
+          enrollMsg.className = "hint bad";
+          codeInput.focus();
+          return;
+        }
+        btnVerify.disabled = true;
+        btnPush.disabled = true;
+        enrollMsg.textContent = push
+          ? "Enviando push… aprove no celular (até 60 s)."
+          : "Validando com o Duo…";
+        enrollMsg.className = "hint";
+        try {
+          const { ok, json } = await api("POST", "/api/duo/verify", {
+            passcode: push ? "" : passcode,
+            push: !!push,
+          });
+          if (!ok) {
+            enrollMsg.textContent = json.error || "código recusado pelo Duo";
+            enrollMsg.className = "hint bad";
+            return;
+          }
+          stopPolling();
+          codeInput.value = "";
+          showMsg("Segundo fator confirmado. Redirecionando para o painel…", true);
+          window.setTimeout(() => {
+            window.location.href = "/";
+          }, 1200);
+        } finally {
+          btnVerify.disabled = false;
+          btnPush.disabled = false;
+        }
+      }
+
+      btnVerify.addEventListener("click", () => verify(false));
+      btnPush.addEventListener("click", () => verify(true));
+      codeInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") verify(false);
+      });
+
+      btnSync.addEventListener("click", async () => {
+        btnSync.disabled = true;
+        const out = document.getElementById("sync-result");
+        out.textContent = "Lendo o banco do Duo…";
+        try {
+          const { ok, json } = await api("POST", "/api/duo/sync", {});
+          if (!ok) {
+            out.textContent = json.error || "falha ao sincronizar";
+            return;
+          }
+          const linhas = [
+            "Usuários no Duo: " + json.duo_users,
+            "Contas vinculadas: " + json.linked,
+            "MFA ativado agora: " + json.activated,
+            "Telefones lidos: " + json.phones,
+          ];
+          if ((json.missing || []).length) {
+            linhas.push("Sem conta no Duo: " + json.missing.join(", "));
+          }
+          if ((json.orphans || []).length) {
+            linhas.push(
+              "No Duo, fora do painel: " + json.orphans.join(", "),
+            );
+          }
+          out.innerHTML = "";
+          for (const linha of linhas) {
+            const p = document.createElement("div");
+            p.className = "hint";
+            p.textContent = linha;
+            out.appendChild(p);
+          }
+          loadStatus();
+        } finally {
+          btnSync.disabled = false;
+        }
+      });
+
+      document.getElementById("btn-logout").addEventListener("click", async () => {
+        await api("POST", "/api/auth/logout", {});
+        window.location.replace("/Login/login.html");
+      });
+
+      (async function boot() {
+        const res = await fetch("/api/auth/session", {
+          credentials: "same-origin",
+          cache: "no-store",
+        });
+        const session = await res.json().catch(() => ({}));
+        if (!res.ok || !session.authenticated) {
+          const next = encodeURIComponent("/duo");
+          window.location.replace("/Login/login.html?next=" + next);
+          return;
+        }
+        document.getElementById("user-info").textContent =
+          session.user.username;
+        document.getElementById("user-role").textContent =
+          "· " + (session.user.role_label || session.user.role);
+        permissions = session.permissions || [];
+        if (session.user.must_change_password) {
+          window.location.replace("/");
+          return;
+        }
+        document.getElementById("sync-card").hidden = !permissions.includes(
+          "users.manage",
+        );
+        const json = await loadStatus();
+        if (json && json.mfa_state === "active") {
+          btnEnroll.textContent = "Gerar novo QR code";
+        }
+      })();
+    </script>
+  </body>
+</html>

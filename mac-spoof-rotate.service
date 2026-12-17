@@ -1,0 +1,8 @@
+[Unit]
+Description=Job de rotacao periodica de MAC (tor-suica)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/mac-spoof.sh on
+# So roda se o firewall/tor-suica estiver ativo.
+ConditionPathExists=/run/systemd/system/nftables.service

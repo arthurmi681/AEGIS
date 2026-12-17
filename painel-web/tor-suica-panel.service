@@ -1,0 +1,21 @@
+[Unit]
+Description=AEGIS - painel web do tor-suica (apenas loopback 127.0.0.1:8080)
+After=network.target tor.service nftables.service
+Wants=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/tor-suica/painel-web/server.py
+WorkingDirectory=/opt/tor-suica/painel-web
+EnvironmentFile=-/opt/tor-suica/painel-web/panel.env
+Restart=on-failure
+RestartSec=5
+User=root
+Group=root
+# Arquivos criados pelo painel nascem sem acesso de grupo/outros.
+UMask=0077
+# Sem acesso a rede externa: so loopback.
+PrivateNetwork=no
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Mostra o estado atual do Tor e do firewall.
+set -u
+printf 'tor:      %s\n' "$(systemctl is-active tor 2>/dev/null || echo inactive)"
+printf 'nftables: %s\n' "$(systemctl is-active nftables 2>/dev/null || echo inactive)"

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Liga o Tor (transparent + firewall) e o nftables.
+set -euo pipefail
+sudo systemctl start tor
+sudo systemctl start nftables
+echo "Tor e firewall ligados."

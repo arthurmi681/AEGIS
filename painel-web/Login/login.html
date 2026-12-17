@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>AEGIS - Acesso</title>
+    <link rel="stylesheet" href="login.css" />
+    <link rel="icon" type="image/webp" href="../img/logo_sem_fundo.webp" />
+  </head>
+
+  <body>
+    <p class="tagline">Não confie em nada. Verifique tudo.</p>
+    <div class="loader"></div>
+    <div class="login">
+      <h1 class="brand">AEGIS</h1>
+      <h2 class="text-login">Bem-vindo de volta</h2>
+
+      <form id="login-form" autocomplete="on">
+        <div class="input-container">
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder=" "
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="64"
+            required
+          />
+          <label for="username" class="label">Usuário</label>
+          <div class="underline"></div>
+        </div>
+
+        <div class="input-container">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder=" "
+            autocomplete="current-password"
+            maxlength="1024"
+            required
+          />
+          <label for="password" class="label">Senha</label>
+          <div class="underline"></div>
+        </div>
+
+        <button class="ui-btn" type="submit" id="login-btn">
+          <span> Login </span>
+        </button>
+        <p id="login-msg" class="login-msg" role="alert" aria-live="polite"></p>
+        <p class="private-access" id="recovery-toggle">Recuperar acesso (Duo)</p>
+        <p class="private-access" id="register-toggle">Criar conta</p>
+      </form>
+
+      <form id="register-form" class="recovery-form" hidden>
+        <p class="recovery-hint">
+          Cadastro com <strong>verificação em duas etapas obrigatória</strong>.
+          Informe um e-mail válido: ele será usado no registro e na recuperação
+          futura pelo Cisco Duo. Depois de criar a conta você confirma o Duo e
+          aguarda a aprovação de um administrador.
+        </p>
+        <div class="input-container">
+          <input
+            type="text"
+            id="register-username"
+            placeholder=" "
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="64"
+            required
+          />
+          <label for="register-username" class="label">Usuário</label>
+          <div class="underline"></div>
+        </div>
+        <div class="input-container">
+          <input
+            type="email"
+            id="register-email"
+            placeholder=" "
+            autocomplete="email"
+            maxlength="254"
+            required
+          />
+          <label for="register-email" class="label">E-mail</label>
+          <div class="underline"></div>
+        </div>
+        <div class="input-container">
+          <input
+            type="password"
+            id="register-password"
+            placeholder=" "
+            autocomplete="new-password"
+            minlength="12"
+            maxlength="1024"
+            required
+          />
+          <label for="register-password" class="label">Senha</label>
+          <div class="underline"></div>
+        </div>
+        <button class="ui-btn" type="submit" id="register-btn">
+          <span> Criar conta </span>
+        </button>
+        <p id="register-msg" class="login-msg" role="alert" aria-live="polite"></p>
+        <p class="private-access" id="register-back">Voltar ao login</p>
+      </form>
+
+      <form id="register-duo-form" class="recovery-form" hidden>
+        <p class="recovery-hint">
+          Conta criada! Escaneie o <strong>QR code</strong> abaixo com o Duo
+          Mobile, instale/abra o app e digite o código de 6 dígitos. A conta
+          continua pendente até essa confirmação.
+        </p>
+        <div id="register-duo-qr-box" class="qr-box" hidden>
+          <img
+            id="register-duo-qr"
+            alt="QR code de registro do Duo Mobile"
+            width="220"
+            height="220"
+          />
+          <span id="register-duo-qr-info" class="recovery-hint"></span>
+        </div>
+        <div class="input-container">
+          <input
+            type="text"
+            id="register-duo-code"
+            placeholder=" "
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="16"
+          />
+          <label for="register-duo-code" class="label">Código Duo</label>
+          <div class="underline"></div>
+        </div>
+        <button class="ui-btn" type="submit" id="register-duo-btn">
+          <span> Confirmar Duo </span>
+        </button>
+        <button class="ui-btn" type="button" id="register-duo-push">
+          <span> Enviar push </span>
+        </button>
+        <button class="ui-btn" type="button" id="register-duo-resend">
+          <span> Gerar novo QR code </span>
+        </button>
+        <p
+          id="register-duo-msg"
+          class="login-msg"
+          role="alert"
+          aria-live="polite"
+        ></p>
+        <p class="private-access" id="register-duo-back">Voltar ao login</p>
+      </form>
+
+      <form id="login-duo-form" class="recovery-form" hidden>
+        <p class="recovery-hint">
+          Passo 2 de 2: confirme no Cisco Duo com o código do app ou aprove a
+          notificação push.
+        </p>
+        <div class="input-container">
+          <input
+            type="text"
+            id="login-duo-code"
+            placeholder=" "
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="16"
+          />
+          <label for="login-duo-code" class="label">Código Duo</label>
+          <div class="underline"></div>
+        </div>
+        <button class="ui-btn" type="submit" id="login-duo-btn">
+          <span> Confirmar </span>
+        </button>
+        <button class="ui-btn" type="button" id="login-duo-push">
+          <span> Enviar push </span>
+        </button>
+        <p
+          id="login-duo-msg"
+          class="login-msg"
+          role="alert"
+          aria-live="polite"
+        ></p>
+        <p class="private-access" id="login-duo-back">Voltar ao login</p>
+      </form>
+
+      <form id="login-duo-enroll" class="recovery-form" hidden>
+        <p class="recovery-hint" id="login-duo-enroll-msg">
+          Esta conta ainda não concluiu o registro no Cisco Duo.
+        </p>
+        <p class="recovery-hint" id="login-duo-enroll-link" hidden>
+          <a id="login-duo-enroll-a" href="/duo"
+            >Abrir a página do Duo</a
+          >
+        </p>
+        <p class="recovery-hint">
+          Entre com usuário e senha: a página do Duo gera o QR code e valida o
+          código do app.
+        </p>
+        <p class="private-access" id="login-duo-enroll-back">
+          Voltar ao login
+        </p>
+      </form>
+
+      <form id="recovery-form" class="recovery-form" hidden>
+        <p class="recovery-hint">
+          A recuperação só funciona se a conta já tiver sido registrada no Cisco
+          Duo. Você vai precisar do código do app/token.
+        </p>
+        <div class="input-container">
+          <input
+            type="text"
+            id="recovery-username"
+            placeholder=" "
+            autocomplete="username"
+            maxlength="64"
+            required
+          />
+          <label for="recovery-username" class="label">Usuário</label>
+          <div class="underline"></div>
+        </div>
+        <div class="input-container">
+          <input
+            type="text"
+            id="recovery-code"
+            placeholder=" "
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="16"
+            required
+          />
+          <label for="recovery-code" class="label">Código Duo</label>
+          <div class="underline"></div>
+        </div>
+        <div class="input-container">
+          <input
+            type="password"
+            id="recovery-password"
+            placeholder=" "
+            autocomplete="new-password"
+            maxlength="1024"
+            required
+          />
+          <label for="recovery-password" class="label">Nova senha</label>
+          <div class="underline"></div>
+        </div>
+        <button class="ui-btn" type="submit" id="recovery-btn">
+          <span> Recuperar </span>
+        </button>
+        <p id="recovery-msg" class="login-msg" role="alert" aria-live="polite"></p>
+        <p class="private-access" id="recovery-back">Voltar ao login</p>
+      </form>
+
+      <p class="private-access" id="setup-msg" hidden></p>
+    </div>
+
+    <script src="login.js" defer></script>
+  </body>
+</html>
